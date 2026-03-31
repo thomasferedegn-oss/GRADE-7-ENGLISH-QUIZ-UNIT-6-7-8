@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 English Assessment - Unit 6</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --bg: #f4f7f6;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            border-bottom: 3px solid var(--secondary);
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 { margin: 0; color: var(--primary); font-size: 1.4rem; }
+        
+        #timer {
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 1.2rem;
+        }
+
+        /* Start Screen */
+        #start-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin: 30px 0;
+            padding: 30px;
+            background: #ecf0f1;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label { font-weight: 600; margin-bottom: 5px; }
+
+        input[type="text"] {
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        #start-btn {
+            background: var(--secondary);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        #start-btn:hover { background: #2980b9; transform: translateY(-2px); }
+
+        /* Quiz UI */
+        #quiz-content { display: none; }
+
+        .section-title {
+            background: var(--primary);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 40px;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            margin: 10px 0;
+            padding: 12px;
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .option-item:hover { background: #f8f9fa; border-color: #b2bec3; }
+
+        /* Instant Feedback Classes */
+        .option-item.correct-choice {
+            border-color: var(--success) !important;
+            background: #e8f5e9 !important;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .option-item.wrong-choice {
+            border-color: var(--error) !important;
+            background: #ffebee !important;
+            color: #c62828;
+        }
+
+        .option-item.disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+            font-size: 0.95rem;
+            animation: fadeIn 0.4s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .feedback.correct { background: #d4edda; color: #155724; border-left: 5px solid var(--success); }
+        .feedback.incorrect { background: #f8d7da; color: #721c24; border-left: 5px solid var(--error); }
+
+        /* Matching Specifics */
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 25px;
+        }
+
+        select.matching-select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 5px;
+            border: 2px solid #dfe6e9;
+            border-radius: 6px;
+        }
+
+        #submit-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 40px;
+        }
+
+        #results-dashboard {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: #fff;
+            border: 3px solid var(--secondary);
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .email-btn {
+            background: var(--success);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Start Screen -->
+    <div id="start-screen">
+        <div class="welcome-icon">📝</div>
+        <h1>Grade 7 English Final Assessment</h1>
+        <p>Unit 6: Land Conservation & Grammar Review</p>
+        
+        <div class="student-info">
+            <div class="input-group">
+                <label for="studentName">Full Name:</label>
+                <input type="text" id="studentName" placeholder="Enter your full name..." required>
+            </div>
+            <div class="input-group">
+                <label for="studentID">Student ID:</label>
+                <input type="text" id="studentID" placeholder="Enter your ID number..." required>
+            </div>
+        </div>
+
+        <p><strong>Time Limit:</strong> 100 Minutes</p>
+        <p><em>Instant feedback is provided after each selection.</em></p>
+        <button id="start-btn" onclick="startQuiz()">Start Quiz Now</button>
+    </div>
+
+    <!-- Quiz Content -->
+    <div id="quiz-content">
+        <header>
+            <h1>English Grade 7 - Unit 6</h1>
+            <div id="timer">Time Left: 100:00</div>
+        </header>
+
+        <form id="quizForm">
+            <h2 class="section-title">Part I: Grammar (35 Items)</h2>
+            <div id="grammar-questions"></div>
+
+            <h2 class="section-title">Part II: Vocabulary (20 Items)</h2>
+            <div id="vocabulary-questions"></div>
+
+            <h2 class="section-title">Part III: Matching (10 Items)</h2>
+            <div id="matching-questions" class="question-block">
+                <p><strong>Instructions:</strong> Match the term in Column A with its definition letter from Column B.</p>
+                <div class="matching-container">
+                    <div id="col-a"></div>
+                    <div id="col-b" style="background: #fdfdfd; padding: 20px; border-radius: 8px; border: 2px dashed #3498db;">
+                        <strong>Column B Definitions (Reshuffled):</strong><br><br>
+                        <div id="shuffled-definitions" style="line-height: 2;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="submit-btn" onclick="finishQuiz()">Finish Quiz & See Total Score</button>
+        </form>
+
+        <div id="results-dashboard">
+            <h2 id="final-score-display"></h2>
+            <p id="student-summary"></p>
+            <p>Summary report for teacher <strong>mesayferedegn2@gmail.com</strong></p>
+            <a href="#" id="emailLink" class="email-btn">📧 Send Score to Teacher</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = {
+        grammar: [
+            { q: "We need to buy some new _______ for our living room.", o: ["furnitures", "furniture", "a furniture", "many furniture"], a: 1, e: "'Furniture' is an uncountable noun and cannot be pluralized with an 's'." },
+            { q: "How _______ brothers and sisters do you have?", o: ["much", "many", "long", "few"], a: 1, e: "'Many' is used with countable plural nouns like brothers and sisters." },
+            { q: "I would like _______ rice, please.", o: ["a", "an", "some", "many"], a: 2, e: "'Rice' is uncountable; 'some' is the correct quantifier for requests." },
+            { q: "Which of the following is an uncountable noun?", o: ["Car", "City", "Information", "Bottle"], a: 2, e: "'Information' cannot be counted; we don't say 'one information' or 'informations'." },
+            { q: "My mother used a _______ of bread to make a sandwich.", o: ["slice", "grain", "bit", "sheet"], a: 0, e: "'Slice' is the standard partitive for bread." },
+            { q: "We had _______ terrible weather during our vacation last week.", o: ["a", "an", "many", "(no article)"], a: 3, e: "'Weather' is uncountable and does not take an indefinite article." },
+            { q: "Please give me a _______ of water.", o: ["slice", "bottle", "piece", "blade"], a: 1, e: "Liquids are often counted using containers like 'bottle'." },
+            { q: "'Luck' is categorized as which type of noun?", o: ["Countable", "Uncountable", "Plural", "Numbered"], a: 1, e: "Abstract concepts like 'luck' are typically uncountable." },
+            { q: "I have _______ homework to finish tonight.", o: ["a lot of", "many", "a", "several"], a: 0, e: "'A lot of' works with both countable and uncountable nouns (homework)." },
+            { q: "One of my _______ is from Italy.", o: ["friend", "friends", "a friend", "the friend"], a: 1, e: "The phrase 'one of my...' is always followed by a plural noun." },
+            { q: "By the time the rainy season began, the farmers _______ their plots.", o: ["plough", "ploughed", "had ploughed", "have ploughed"], a: 2, e: "Past Perfect is used for an action completed before another past event." },
+            { q: "I scored high in the exam because I _______ regularly.", o: ["study", "had studied", "am studying", "studied"], a: 1, e: "The studying happened before the scoring in the past." },
+            { q: "Before she traveled to Jeddah, she _______ the vaccine.", o: ["took", "had taken", "takes", "has taken"], a: 1, e: "Past Perfect indicates the vaccine was taken before the travel." },
+            { q: "The game _______ already started when we turned on the TV.", o: ["has", "had", "was", "is"], a: 1, e: "Past Perfect 'had started' shows priority in time." },
+            { q: "I didn't realize I _______ my pen until the class began.", o: ["lose", "lost", "had lost", "am losing"], a: 2, e: "The loss occurred prior to the realization." },
+            { q: "Ketema will be here soon, _______?", o: ["will she", "won't she", "she will", "she won't"], a: 1, e: "A positive statement takes a negative tag." },
+            { q: "You haven't eaten yet, _______?", o: ["have you", "haven't you", "do you", "did you"], a: 0, e: "A negative statement takes a positive tag." },
+            { q: "Let's go for a walk, _______?", o: ["will we", "shall we", "don't we", "do we"], a: 1, e: "'Let's' takes the fixed tag 'shall we'." },
+            { q: "Don't be late, _______?", o: ["shall you", "will you", "do you", "won't you"], a: 1, e: "Imperatives usually take 'will you' as a tag." },
+            { q: "Everyone likes him, _______?", o: ["doesn't he", "don't they", "do they", "isn't he"], a: 1, e: "Indefinite pronouns like 'everyone' use 'they' in the tag." },
+            { q: "Nothing is certain, _______?", o: ["is it", "isn't it", "are they", "aren't they"], a: 0, e: "'Nothing' is negative, so the tag is positive 'is it'." },
+            { q: "You're tired, _______?", o: ["are you", "aren't you", "you are", "you aren't"], a: 1, e: "Positive 'are' becomes negative 'aren't'." },
+            { q: "Plants do not pollute the environment, _______?", o: ["do they", "don't they", "does it", "doesn't it"], a: 0, e: "Negative 'do not' becomes positive 'do'." },
+            { q: "Someone should stop her, _______?", o: ["should they", "shouldn't they", "shall we", "should she"], a: 1, e: "Positive 'should' becomes negative 'shouldn't'." },
+            { q: "It didn't take long to get here, _______?", o: ["did it", "didn't it", "does it", "was it"], a: 0, e: "Negative 'didn't' becomes positive 'did'." },
+            { q: "Which sentence uses a colon correctly to introduce a list?", o: ["I bring: my pens...", "I bring everything I need: my pens...", "I bring everything; my pens...", "I bring everything, my pens:"], a: 1, e: "A colon should follow a complete independent clause to introduce a list." },
+            { q: "She studied very hard; _______, she did not get a good mark.", o: ["because", "however", "and", "so"], a: 1, e: "Semicolons are used with conjunctive adverbs like 'however' to show contrast." },
+            { q: "The alarm clock is set for _______.", o: ["7;30", "7.30", "7:30", "7,30"], a: 2, e: "Colons are standard for separating hours and minutes." },
+            { q: "Use a _______ instead of a full stop when sentences are closely connected.", o: ["Colon", "Semicolon", "Comma", "Apostrophe"], a: 1, e: "Semicolons link related independent clauses." },
+            { q: "The Ethiopian flag has three colors_______ green, yellow, and red.", o: [";", ":", ".", ","], a: 1, e: "Colons introduce lists." },
+            { q: "To express an opinion, you can start with:", o: ["In my view", "I want", "Because", "And"], a: 0, e: "'In my view' is a formal phrase for introducing an opinion." },
+            { q: "A _______ is a collection of sentences related to a single topic.", o: ["word", "paragraph", "colon", "suffix"], a: 1, e: "Definition of a paragraph." },
+            { q: "The _______ sentence consists of the very general idea of a paragraph.", o: ["supporting", "concluding", "topic", "first"], a: 2, e: "The topic sentence summarizes the main idea." },
+            { q: "Transition words like 'In short' are used in a _______.", o: ["topic sentence", "conclusion", "title", "list"], a: 1, e: "These signal the summary of a piece of writing." },
+            { q: "Which of these can be used with both uncountable and plural countable nouns?", o: ["Many of", "One of", "A lot of", "Several of"], a: 2, e: "'A lot of' is versatile for all noun types." }
+        ],
+        vocabulary: [
+            { q: "_______ is the process of protecting natural land.", o: ["Restoration", "Conservation", "Pollution", "Agriculture"], a: 1, e: "Conservation focuses on protection and sustainable use." },
+            { q: "Cleaning a contaminated area using mild methods is called _______.", o: ["Remediation", "Preservation", "Forestry", "Fishing"], a: 0, e: "Remediation specifically refers to cleanup processes." },
+            { q: "To make something increase or become better is to _______ it.", o: ["damage", "boost", "waste", "contaminate"], a: 1, e: "To boost means to improve or increase." },
+            { q: "Activities done for enjoyment when not working are called _______.", o: ["remediation", "conservation", "recreation", "obligation"], a: 2, e: "Recreation refers to leisure activities." },
+            { q: "If a river consists of dirty and harmful particles, it is _______.", o: ["pure", "contaminated", "preserved", "reinforced"], a: 1, e: "Contaminated means impure or poisoned." },
+            { q: "To improve the quality or value of something is to _______ it.", o: ["enhance", "destroy", "ignore", "lose"], a: 0, e: "Enhance means to make better." },
+            { q: "What is the antonym of 'easy'?", o: ["Simple", "Difficult", "Calm", "Quick"], a: 1, e: "Difficult is the opposite of easy." },
+            { q: "Which word is a synonym for 'sad'?", o: ["Happy", "Unhappy", "Angry", "Excited"], a: 1, e: "Unhappy means the same as sad." },
+            { q: "Land _______ involves keeping resources untouched.", o: ["Restoration", "Preservation", "Remediation", "Erosion"], a: 1, e: "Preservation aims to keep things in their original state." },
+            { q: "The word _______ means to make a structure stronger.", o: ["reinforce", "release", "remediate", "reduce"], a: 0, e: "Reinforce means to strengthen." },
+            { q: "Wetlands serve as critical filters for our drinking _______.", o: ["air", "water", "food", "soil"], a: 1, e: "Wetlands clean water by filtering pollutants." },
+            { q: "A 'well-rounded' person is someone who is _______.", o: ["very fat", "complete/balanced", "very tall", "only good at sports"], a: 1, e: "Well-rounded implies balance." },
+            { q: "Which of these is a synonym for 'hobby'?", o: ["Work", "Recreation", "Task", "Remediation"], a: 1, e: "Hobbies are a form of recreation." },
+            { q: "The opposite of 'bottom' is _______.", o: ["top", "side", "under", "middle"], a: 0, e: "Simple positional antonym." },
+            { q: "To _______ is to return an ecosystem to its original condition.", o: ["restore", "pollute", "consume", "destroy"], a: 0, e: "Restoration returns something to its natural state." },
+            { q: "'Pure' is the antonym of _______.", o: ["clean", "contaminated", "fresh", "natural"], a: 1, e: "Contaminated is the opposite of pure." },
+            { q: "Conserved lands can reinforcement _______ by attracting visitors.", o: ["tourism", "diseases", "pollutants", "stress"], a: 0, e: "Conservation sites are tourist attractions." },
+            { q: "Tree shade and vegetation act as filters for our _______.", o: ["water", "air", "money", "luggage"], a: 1, e: "Vegetation cleans the air." },
+            { q: "What is the antonym of 'agree'?", o: ["accept", "disagree", "believe", "think"], a: 1, e: "Prefix 'dis-' creates the opposite." },
+            { q: "In the word 'unhappy', the prefix 'un-' changes the word to its _______.", o: ["synonym", "antonym", "plural", "verb"], a: 1, e: "'Un-' is a negative prefix." }
+        ],
+        matching: [
+            { term: "1. Conservation", ansLetter: "C", text: "Protect from loss" },
+            { term: "2. Restoration", ansLetter: "G", text: "Return to original state" },
+            { term: "3. Remediation", ansLetter: "A", text: "Cleaning dirty areas" },
+            { term: "4. Boost", ansLetter: "I", text: "Increase or improve" },
+            { term: "5. Recreation", ansLetter: "E", text: "Enjoyment activities" },
+            { term: "6. Reinforce", ansLetter: "B", text: "Make stronger" },
+            { term: "7. Enhance", ansLetter: "J", text: "Improve quality" },
+            { term: "8. Contaminate", ansLetter: "D", text: "Make dirty or impure" },
+            { term: "9. Well-being", ansLetter: "F", text: "Health and happiness" },
+            { term: "10. Release", ansLetter: "H", text: "To set free" }
+        ]
+    };
+
+    // Shuffled Definitions for UI presentation
+    const shuffledColB = [
+        { l: "A", t: "Cleaning dirty areas" },
+        { l: "B", t: "Make stronger" },
+        { l: "C", t: "Protect from loss" },
+        { l: "D", t: "Make dirty or impure" },
+        { l: "E", t: "Enjoyment activities" },
+        { l: "F", t: "Health and happiness" },
+        { l: "G", t: "Return to original state" },
+        { l: "H", t: "To set free" },
+        { l: "I", t: "Increase or improve" },
+        { l: "J", t: "Improve quality" }
+    ];
+
+    let time = 100 * 60;
+    let timerInterval;
+    let totalScore = 0;
+    let answeredQuestions = new Set();
+
+    function startQuiz() {
+        const name = document.getElementById('studentName').value;
+        const id = document.getElementById('studentID').value;
+
+        if (!name || !id) {
+            alert("Please provide your Name and ID to begin.");
+            return;
+        }
+
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('quiz-content').style.display = 'block';
+        
+        renderQuiz();
+        startTimer();
+    }
+
+    function startTimer() {
+        const timerEl = document.getElementById('timer');
+        timerInterval = setInterval(() => {
+            let mins = Math.floor(time / 60);
+            let secs = time % 60;
+            timerEl.innerText = `Time Left: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (time <= 0) {
+                clearInterval(timerInterval);
+                finishQuiz();
+            }
+            time--;
+        }, 1000);
+    }
+
+    function renderQuiz() {
+        const gramDiv = document.getElementById('grammar-questions');
+        const vocabDiv = document.getElementById('vocabulary-questions');
+        const matchDiv = document.getElementById('col-a');
+        const shuffledDiv = document.getElementById('shuffled-definitions');
+
+        // Render sections
+        questions.grammar.forEach((item, idx) => { gramDiv.innerHTML += createQB(item, `g${idx}`); });
+        questions.vocabulary.forEach((item, idx) => { vocabDiv.innerHTML += createQB(item, `v${idx}`); });
+
+        // Render Matching Column A
+        questions.matching.forEach((item, idx) => {
+            matchDiv.innerHTML += `
+                <div style="margin-bottom: 20px;" id="match-block-${idx}">
+                    <label>${item.term}</label>
+                    <select class="matching-select" id="m${idx}" onchange="checkMatching(${idx})">
+                        <option value="">Select Option...</option>
+                        ${['A','B','C','D','E','F','G','H','I','J'].map(l => `<option value="${l}">${l}</option>`).join('')}
+                    </select>
+                    <div id="feedback-m${idx}" class="feedback"></div>
+                </div>
+            `;
+        });
+
+        // Render Shuffled Column B
+        shuffledColB.forEach(item => {
+            shuffledDiv.innerHTML += `<strong>${item.l}:</strong> ${item.t}<br>`;
+        });
+    }
+
+    function createQB(item, id) {
+        let optionsHtml = '';
+        item.o.forEach((opt, oIdx) => {
+            optionsHtml += `
+                <li class="option-item" id="${id}_opt_${oIdx}" onclick="handleSelection('${id}', ${oIdx}, ${item.a}, '${item.e.replace(/'/g, "\\'")}')">
+                    ${opt}
+                </li>
+            `;
+        });
+
+        return `
+            <div class="question-block" id="block-${id}">
+                <p><strong>Question ${parseInt(id.substring(1))+1}:</strong> ${item.q}</p>
+                <ul class="options-list">${optionsHtml}</ul>
+                <div id="feedback-${id}" class="feedback"></div>
+            </div>
+        `;
+    }
+
+    window.handleSelection = function(qId, selectedIdx, correctIdx, explanation) {
+        if (answeredQuestions.has(qId)) return;
+        answeredQuestions.add(qId);
+
+        const feedbackEl = document.getElementById(`feedback-${qId}`);
+        const selectedOpt = document.getElementById(`${qId}_opt_${selectedIdx}`);
+        const correctOpt = document.getElementById(`${qId}_opt_${correctIdx}`);
+        const block = document.getElementById(`block-${qId}`);
+        
+        block.querySelectorAll('.option-item').forEach(opt => opt.classList.add('disabled'));
+        feedbackEl.style.display = 'block';
+
+        if (selectedIdx === correctIdx) {
+            totalScore++;
+            selectedOpt.classList.add('correct-choice');
+            feedbackEl.className = 'feedback correct';
+            feedbackEl.innerHTML = `<strong>Correct!</strong> ${explanation}`;
+        } else {
+            selectedOpt.classList.add('wrong-choice');
+            correctOpt.classList.add('correct-choice');
+            feedbackEl.className = 'feedback incorrect';
+            feedbackEl.innerHTML = `<strong>Incorrect.</strong> Correct: <em>${correctOpt.innerText}</em>. ${explanation}`;
+        }
+    };
+
+    window.checkMatching = function(idx) {
+        const selectEl = document.getElementById(`m${idx}`);
+        const feedbackEl = document.getElementById(`feedback-m${idx}`);
+        const correctLetter = questions.matching[idx].ansLetter;
+
+        if (selectEl.value === "") return;
+        
+        selectEl.disabled = true;
+        feedbackEl.style.display = 'block';
+
+        if (selectEl.value === correctLetter) {
+            totalScore++;
+            feedbackEl.className = 'feedback correct';
+            feedbackEl.innerHTML = "Correct!";
+        } else {
+            feedbackEl.className = 'feedback incorrect';
+            feedbackEl.innerHTML = `Incorrect. Correct was: ${correctLetter}`;
+        }
+    };
+
+    function finishQuiz() {
+        clearInterval(timerInterval);
+        const name = document.getElementById('studentName').value;
+        const id = document.getElementById('studentID').value;
+
+        document.getElementById('quizForm').style.opacity = '0.7';
+        document.querySelectorAll('.option-item, select').forEach(el => el.style.pointerEvents = 'none');
+        document.getElementById('submit-btn').style.display = 'none';
+
+        const totalItems = 65;
+        const percentage = ((totalScore / totalItems) * 100).toFixed(1);
+        
+        const dashboard = document.getElementById('results-dashboard');
+        dashboard.style.display = 'block';
+        document.getElementById('final-score-display').innerText = `Final Score: ${totalScore} / ${totalItems} (${percentage}%)`;
+        document.getElementById('student-summary').innerText = `Student: ${name} | ID: ${id}`;
+
+        const mailTo = "mesayferedegn2@gmail.com";
+        const subject = encodeURIComponent(`Quiz Submission: ${name} (${id})`);
+        const body = encodeURIComponent(`Student Details:\nName: ${name}\nID: ${id}\n\nPerformance:\nScore: ${totalScore}/65\nGrade: ${percentage}%\n\nTime Remaining: ${document.getElementById('timer').innerText}`);
+        document.getElementById('emailLink').href = `mailto:${mailTo}?subject=${subject}&body=${body}`;
+        
+        window.scrollTo({ top: dashboard.offsetTop - 100, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
